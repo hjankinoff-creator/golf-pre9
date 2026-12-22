@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Golf Pré 9</title>
+<meta name="description" content="Carte de score et résultats hors ligne pour le parcours Pré 9 du Golf de Lyon Verger.">
+<meta name="theme-color" content="#1d6332">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Golf Pré 9">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#eef2ea;--card:#fff;--ink:#13201a;--mute:#5b6a5f;--line:#d6ddd2;--green:#1d6332;--green2:#2b8546;--flag:#e3b331;--par:#1d6332;--sous:#cfe8d1;--egal:#e9ebe7;--dessus:#f5d2c7;--bad:#b0391d;--good:#1d7a33;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1811;--card:#17241b;--ink:#e6eee4;--mute:#9db0a1;--line:#2b3a2f;--sous:#24502f;--egal:#2a342d;--dessus:#5a2c23;--good:#6fd18a;--bad:#ff9a80;color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--flag);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.wrap{max-width:520px;margin:0 auto}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---- en-tête et trou ---- */
+#top{background:var(--green);color:#fff;padding:calc(env(safe-area-inset-top) + 6px) 12px 4px}
+#top .wrap{display:flex;align-items:center;gap:8px}
+#top h1{margin:0;font-size:17px;font-weight:700;flex:1;line-height:1.2}
+#top h1 small{display:block;font-weight:500;font-size:13px;opacity:.85}
+#status.ok{color:#bff0c8}#status.warn{color:#ffd2c4}
+.tbtn{min-height:44px;padding:0 12px;border-radius:10px;background:rgba(255,255,255,.14);font-weight:600;font-size:15px;color:#fff}
+.tbtn:active{background:rgba(255,255,255,.28)}
+.tbtn.res{background:var(--flag);color:#2a2000}
+#holeband{background:var(--green);padding-bottom:10px}
+#hole{color:#fff;padding:0 8px 8px}
+#hole .wrap{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;align-items:center}
+.nav{height:50px;border-radius:14px;font-size:30px;font-weight:700;background:rgba(255,255,255,.12);color:#fff}
+.nav:active{background:rgba(255,255,255,.3)}
+.nav:disabled{opacity:.3}
+#hole .mid{text-align:center}
+#hNum{font-size:34px;line-height:1;font-weight:700;margin:0}
+#hInfo{font-size:15px;opacity:.92;margin-top:2px}
+#hInfo b{color:var(--flag)}
+#dots{display:flex;gap:6px;justify-content:center;padding:4px 8px 0}
+#dots button{width:30px;height:28px;border-radius:50%;font-size:14px;font-weight:700;background:rgba(255,255,255,.12);color:#fff}
+#dots button.on{background:#fff;color:var(--green)}
+#dots button.done:not(.on){background:rgba(255,255,255,.35)}
+
+/* ---- cartes joueurs ---- */
+main{padding:10px 10px 96px}
+.card{background:var(--card);border-radius:16px;padding:10px 12px 6px;margin-bottom:8px;box-shadow:0 1px 0 var(--line)}
+.chead{display:flex;align-items:center;gap:10px;margin-bottom:2px}
+.chead h2{margin:0;font-size:20px;flex:1;line-height:1.1}
+.chead h2 small{display:block;font-size:13px;font-weight:500;color:var(--mute)}
+.tot{min-width:56px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:30px;font-weight:700;background:var(--egal)}
+.tot.par{background:var(--par);color:#fff}.tot.sous{background:var(--sous)}.tot.egal{background:var(--egal)}.tot.dessus{background:var(--dessus)}.tot.vide{color:var(--mute);background:transparent;border:2px dashed var(--line);font-size:22px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 64px 48px 64px;align-items:center;gap:6px;padding:3px 0}
+.row+.row{border-top:1px solid var(--line)}
+.row span{font-weight:600;font-size:15px}
+.row span small{display:block;font-weight:500;font-size:12px;color:var(--mute)}
+.pm{height:50px;border-radius:14px;font-size:30px;font-weight:700;line-height:1}
+.pm.minus{background:var(--egal)}
+.pm.plus{background:var(--green2);color:#fff}
+.pm:active{transform:scale(.94)}
+.val{text-align:center;font-size:32px;font-weight:700}
+.val.zero{color:var(--mute);opacity:.5}
+.flash{animation:fl .25s}
+@keyframes fl{from{transform:scale(1.25)}to{transform:none}}
+#bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 10px calc(env(safe-area-inset-bottom) + 10px)}
+#bar .wrap{display:flex;gap:8px}
+#bRecap{width:92px;height:56px;border-radius:16px;background:var(--card);box-shadow:inset 0 0 0 2px var(--line);font-weight:700;font-size:16px}
+#bNext{flex:1;height:56px;border-radius:16px;background:var(--green);color:#fff;font-size:19px;font-weight:700}
+#bNext:active{background:var(--green2)}
+
+/* ---- feuilles (récap, résultats, menu, choix joueurs) ---- */
+.sheet{position:fixed;top:0;right:0;bottom:0;left:0;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 0 40px}
+#sPick{z-index:21}#sRes{z-index:22}#sMenu{z-index:23}#sRecap{z-index:25}
+.shead{position:sticky;top:0;background:var(--green);color:#fff;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;z-index:2}
+.shead .wrap{display:flex;align-items:center;gap:8px}
+.shead h2{margin:0;flex:1;font-size:19px}
+.sbody{padding:12px 10px}
+.big{display:block;width:100%;min-height:52px;border-radius:14px;font-weight:700;font-size:17px;margin:8px 0;background:var(--green);color:#fff}
+.big.alt{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.big.danger{background:var(--card);color:var(--bad);box-shadow:inset 0 0 0 2px var(--dessus)}
+.hint{font-size:14px;color:var(--mute);margin:6px 2px}
+h3{margin:22px 2px 8px;font-size:18px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden;font-size:15px}
+th,td{padding:7px 4px;text-align:center;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.h{text-align:left;padding-left:10px;font-weight:600}
+td.c{font-weight:700;font-size:17px}
+td.c small{font-weight:500;font-size:12px;color:var(--mute)}
+.par{background:var(--par);color:#fff}td.par small{color:#dfeee2}.sous{background:var(--sous)}.egal{background:var(--egal)}.dessus{background:var(--dessus)}
+tr.sum td{font-weight:700;background:var(--egal)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{background:var(--card);border-radius:12px;padding:8px 12px;font-size:14px;box-shadow:0 1px 0 var(--line)}
+.chip b{font-size:20px}
+.good{color:var(--good)}.bad{color:var(--bad)}
+textarea{width:100%;height:120px;font:13px/1.4 ui-monospace,Menlo,monospace;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px}
+label.f{display:block;margin:12px 0 4px;font-weight:600}
+input.f{width:100%;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:16px -apple-system,sans-serif;padding:0 12px;-webkit-appearance:none;appearance:none}
+.hist{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:8px;width:100%;text-align:left;min-height:56px}
+.hist div{flex:1}
+.hist small{display:block;color:var(--mute);font-size:13px}
+.tag{font-size:12px;background:var(--flag);color:#2a2000;border-radius:6px;padding:2px 6px;font-weight:700}
+.tag.sent{background:var(--sous);color:var(--ink)}
+.pick{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;background:var(--card);border-radius:14px;padding:0 14px;margin-bottom:8px;font-size:20px;font-weight:700;text-align:left;box-shadow:inset 0 0 0 2px var(--line)}
+.pick span{flex:1}
+.pick i{width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--line);display:grid;place-items:center;font-style:normal;font-size:18px;color:#fff}
+.pick.on{box-shadow:inset 0 0 0 3px var(--green2)}
+.pick.on i{background:var(--green2);box-shadow:none}
+.addrow{display:flex;gap:8px;margin:4px 0 6px}
+.addrow input{flex:1}
+.addrow button{min-width:96px;border-radius:12px;font-weight:700;background:var(--card);box-shadow:inset 0 0 0 2px var(--line)}
+#bGo:disabled{opacity:.45}
+.dlg{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:40;padding:20px}
+.dlg .box{background:var(--card);border-radius:18px;padding:18px;max-width:380px;width:100%}
+.dlg p{margin:0 0 12px;font-size:17px;white-space:pre-line}
+
+/* ---- résultats ---- */
+.seg{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.seg button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;background:var(--card);box-shadow:inset 0 0 0 2px var(--line);font-weight:700;font-size:16px}
+.seg button.on{background:var(--green);color:#fff;box-shadow:none}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.kpi{background:var(--card);border-radius:14px;padding:10px 8px;text-align:center;box-shadow:0 1px 0 var(--line)}
+.kpi b{display:block;font-size:28px;line-height:1.1}
+.kpi small{display:block;font-size:12px;color:var(--mute);margin-top:2px;line-height:1.2}
+.panel{background:var(--card);border-radius:14px;padding:12px;box-shadow:0 1px 0 var(--line)}
+#chart{width:100%;height:210px;display:block}
+.loss{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.bar2{margin:10px 0 2px;font-size:14px;font-weight:600;display:flex;justify-content:space-between}
+.track{height:12px;border-radius:6px;background:var(--egal);overflow:hidden}
+.track i{display:block;height:100%;border-radius:6px}
+.axis{margin-top:12px;padding:10px 12px;border-radius:12px;background:#fff3c4;color:#2a2000;font-weight:700}
+.banner{display:flex;align-items:center;gap:10px;background:#fff3c4;color:#2a2000;border-radius:14px;padding:10px 12px;margin-bottom:10px;font-size:14px;font-weight:600}
+.banner span{flex:1}
+.banner button{min-height:40px;padding:0 12px;border-radius:10px;background:var(--green);color:#fff;font-weight:700}
+.empty{padding:24px 12px;text-align:center;color:var(--mute)}
+</style>
+</head>
+<body>
+
+<header id="top"><div class="wrap">
+  <h1>Pré 9 · Lyon Verger<small><span id="dateLbl"></span> · <span id="status">…</span></small></h1>
+  <button class="tbtn res" id="bRes" type="button">Résultats</button>
+  <button class="tbtn" id="bMenu" type="button" aria-label="Menu">•••</button>
+</div></header>
+
+<section id="holeband">
+<div id="hole"><div class="wrap">
+  <button class="nav" id="prev" type="button" aria-label="Trou précédent">‹</button>
+  <div class="mid"><p id="hNum" class="num">Trou 1</p><div id="hInfo">&nbsp;</div></div>
+  <button class="nav" id="next" type="button" aria-label="Trou suivant">›</button>
+</div></div>
+<div id="dots" class="wrap"></div>
+</section>
+
+<main class="wrap" id="players"></main>
+
+<footer id="bar"><div class="wrap"><button id="bRecap" type="button">Récap</button><button id="bNext" type="button">Trou suivant →</button></div></footer>
+
+<section class="sheet" id="sPick" hidden>
+  <div class="shead"><div class="wrap"><h2>Qui joue ?</h2><button class="tbtn res" type="button" id="bPickRes">Résultats</button></div></div>
+  <div class="sbody wrap">
+    <p class="hint" id="pickDate">Coche les joueurs de la partie (4 au maximum).</p>
+    <div id="pickList"></div>
+    <form class="addrow" id="addForm"><input class="f" id="newName" placeholder="Autre joueur" autocomplete="off" maxlength="20" aria-label="Nom d'un nouveau joueur"><button type="submit" id="bAdd">Ajouter</button></form>
+    <button class="big" type="button" id="bGo">C'est parti</button>
+    <button class="big alt" type="button" id="bPickCancel" hidden>Annuler</button>
+  </div>
+</section>
+
+<section class="sheet" id="sRes" hidden>
+  <div class="shead"><div class="wrap"><h2>Résultats</h2><button class="tbtn" type="button" data-close>Fermer</button></div></div>
+  <div class="sbody wrap">
+    <div id="resBanner"></div>
+    <div class="seg" id="resPlayers"></div>
+    <div id="resBody"></div>
+    <h3>Toutes les parties</h3>
+    <div id="hist"></div>
+  </div>
+</section>
+
+<section class="sheet" id="sMenu" hidden>
+  <div class="shead"><div class="wrap"><h2>Menu</h2><button class="tbtn" type="button" data-close>Fermer</button></div></div>
+  <div class="sbody wrap">
+    <button class="big" type="button" id="bNew">Nouvelle partie</button>
+    <h3>Sauvegarde</h3>
+    <p class="hint" id="bkInfo"></p>
+    <button class="big" type="button" id="bBackup">Sauvegarder toutes les parties</button>
+    <button class="big alt" type="button" id="bImport">Importer un fichier</button>
+    <input type="file" id="fileIn" accept=".csv,.txt,text/csv,text/plain,text/comma-separated-values" hidden>
+    <p class="hint">« Importer » sert à restaurer une sauvegarde ou à ajouter une partie reçue d'un autre joueur. Sur l'iPhone, enregistre d'abord la pièce jointe dans Fichiers. Une partie déjà présente n'est pas ajoutée deux fois.</p>
+    <textarea id="mtxt" readonly hidden aria-label="Sauvegarde à copier"></textarea>
+    <h3>Joueurs enregistrés</h3>
+    <p class="hint">Ils sont proposés dans « Qui joue ? ». Corrige un nom ici, ou vide sa case pour le retirer. Écris-les comme dans l'Excel si tu t'en sers encore.</p>
+    <div id="names"></div>
+    <label class="f" for="bonus">Bonus débutant (coups ajoutés au par)</label>
+    <input class="f" type="number" id="bonus" min="0" max="6" inputmode="numeric">
+    <p class="hint" id="ver">Golf Pré 9 · v3</p>
+  </div>
+</section>
+
+<section class="sheet" id="sRecap" hidden>
+  <div class="shead"><div class="wrap"><h2 id="rTitle">Récap de la partie</h2><button class="tbtn" type="button" data-close>Fermer</button></div></div>
+  <div class="sbody wrap">
+    <label class="f" for="rDate">Date de la partie</label>
+    <input class="f" type="date" id="rDate">
+    <div class="chips" id="rChips"></div>
+    <div id="rTable"></div>
+    <button class="big" type="button" id="bSend">Envoyer la partie</button>
+    <p class="hint">Envoie un fichier avec les scores (Gmail, Messages…). Un autre joueur peut l'importer dans son appli (menu ••• › Importer). Il s'ouvre aussi dans Excel : les colonnes A à T se collent dans l'onglet Parties.</p>
+    <button class="big alt" type="button" id="bCopy">Copier les scores</button>
+    <textarea id="txt" readonly hidden aria-label="Texte à copier"></textarea>
+    <button class="big alt" type="button" id="bResume" hidden>Reprendre cette partie</button>
+    <button class="big alt" type="button" id="bFinish">Terminer la partie</button>
+    <button class="big danger" type="button" id="bDelete">Supprimer cette partie</button>
+  </div>
+</section>
+
+<div class="dlg" id="dlg" hidden><div class="box"><p id="dlgTxt"></p><button class="big" type="button" id="dlgYes">Oui</button><button class="big alt" type="button" id="dlgNo">Annuler</button></div></div>
+
+<script>
+{
+const PARS=[4,4,4,3,3,4,3,4,4];
+const METRES=[289,270,290,159,189,332,105,289,299];
+const LS_CUR="pre9.current",LS_SET="pre9.settings",LS_HIST="pre9.history";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+const frDate=iso=>{if(!iso)return"";const p=iso.split("-");return p[2]+"/"+p[1]+"/"+p[0]};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+const fmt1=x=>(Math.round(x*10)/10).toFixed(1).replace(".",",");
+const sgn=x=>x>0?"+"+x:String(x);
+const sgn1=x=>(x>0?"+":"")+fmt1(x);
+
+let settings={players:["Hugo","David"],last:["Hugo","David"],bonus:3,lastBackup:0};
+let round=null,hole=0,games=[],viewing=null,picked=[],pickFromMenu=false,resPlayer=null;
+
+/* ---------- modèle ---------- */
+function newRound(sel){
+  const names=(sel||settings.last||[]).map(s=>(s||"").trim()).filter(Boolean).slice(0,4);
+  const d=new Date();
+  return{id:"p"+today().replace(/-/g,"")+"-"+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds()),
+    date:today(),bonus:settings.bonus,done:false,sent:false,updated:Date.now(),
+    players:(names.length?names:["Joueur 1"]).map(n=>({name:n,g:Array(9).fill(0),p:Array(9).fill(0)}))};
+}
+const started=r=>r.players.some(pl=>pl.g.some(v=>v>0)||pl.p.some(v=>v>0));
+const holeTot=(pl,i)=>(pl.g[i]||0)+(pl.p[i]||0);
+const played=(pl,i)=>holeTot(pl,i)>0;
+const complete=pl=>PARS.every((_,i)=>played(pl,i));
+const split=(pl,i)=>(pl.g[i]||0)>0&&!(pl.ns&&pl.ns[i]);
+const deb=(r,i)=>PARS[i]+(+r.bonus||0);
+function cls(r,i,t){if(!t)return"vide";if(t<=PARS[i])return"par";const d=deb(r,i);return t<d?"sous":t===d?"egal":"dessus"}
+function totals(r,pl){let t=0,ecd=0,n=0,putts=0;for(let i=0;i<9;i++){if(played(pl,i)){const x=holeTot(pl,i);t+=x;ecd+=x-deb(r,i);n++;putts+=pl.p[i]||0}}return{t,ecd,n,putts}}
+const firstEmpty=r=>{const i=PARS.findIndex((_,k)=>!r.players.some(pl=>played(pl,k)));return i<0?8:i};
+const chrono=(a,b)=>(a.date+a.id)<(b.date+b.id)?-1:1;
+
+/* ---------- partie ---------- */
+function render(){
+  $("dateLbl").textContent=frDate(round.date).slice(0,5)+(round.done?" · terminée":"");
+  $("hNum").textContent="Trou "+(hole+1);
+  $("hInfo").innerHTML="Par "+PARS[hole]+" · "+METRES[hole]+" m · objectif <b>"+deb(round,hole)+"</b>";
+  $("prev").disabled=hole===0;$("next").disabled=hole===8;
+  $("dots").innerHTML=PARS.map((_,i)=>'<button type="button" data-h="'+i+'" class="'+(i===hole?"on ":"")+(round.players.some(pl=>played(pl,i))?"done":"")+'" aria-label="Trou '+(i+1)+'">'+(i+1)+"</button>").join("");
+  $("players").innerHTML=round.players.map((pl,k)=>{
+    const t=holeTot(pl,hole),c=cls(round,hole,t),T=totals(round,pl);
+    return '<div class="card"><div class="chead"><h2>'+esc(pl.name)+'<small>'+(T.n?"Partie : "+T.t+" en "+T.n+" trou"+(T.n>1?"s":"")+" · "+sgn(T.ecd)+" / objectif":"Pas encore de coup")+'</small></h2><div class="tot num '+c+'">'+(t||"–")+'</div></div>'
+    +row(k,"g","Avant le green","coups jusqu'au green",pl.g[hole])
+    +row(k,"p","Putts","sur le green",pl.p[hole])+"</div>";
+  }).join("");
+  $("bNext").textContent=hole<8?"Trou "+(hole+2)+" →":"Fin : récap";
+}
+function row(k,f,lab,sub,v){
+  return '<div class="row"><span>'+lab+'<small>'+sub+'</small></span><button type="button" class="pm minus" data-k="'+k+'" data-f="'+f+'" data-d="-1" aria-label="Moins '+lab+'">−</button><div class="val num'+(v?"":" zero")+'" id="v'+k+f+'">'+(v||0)+'</div><button type="button" class="pm plus" data-k="'+k+'" data-f="'+f+'" data-d="1" aria-label="Plus '+lab+'">+</button></div>';
+}
+function bump(k,f,d){
+  const pl=round.players[k];const old=pl[f][hole]||0;const v=Math.max(0,Math.min(15,old+d));
+  if(v===old)return;
+  pl[f][hole]=v;if(pl.ns)pl.ns[hole]=0;changed();render();
+  const el=$("v"+k+f);if(el)el.classList.add("flash");
+}
+
+/* ---------- enregistrement ---------- */
+function upsert(r){const i=games.findIndex(h=>h.id===r.id);if(i>=0)games[i]=clone(r);else games.unshift(clone(r));games.sort((a,b)=>b.updated-a.updated)}
+function saveGames(){return lsSet(LS_HIST,games)}
+function saveSettings(){lsSet(LS_SET,settings)}
+function save(){
+  if(started(round))upsert(round);
+  const ok=lsSet(LS_CUR,round)&&saveGames();
+  setStatus(ok?"enregistré ✓":"mémoire pleine ou bloquée !",ok?"ok":"warn");
+}
+function changed(){round.updated=Date.now();round.sent=false;save()}
+function setStatus(t,c){const s=$("status");s.textContent=t;s.className=c||""}
+const unsaved=()=>games.filter(r=>started(r)&&r.updated>(settings.lastBackup||0)).length;
+
+/* ---------- fichiers (CSV) ---------- */
+const HEAD=(()=>{const h=["Date","Joueur"];for(let i=1;i<=9;i++)h.push("T"+i+" coups","T"+i+" green");return h.concat(["Partie","Bonus","Terminee","Maj"])})();
+function rowsOf(r){return r.players.filter(pl=>PARS.some((_,i)=>played(pl,i))).map(pl=>{const o=[frDate(r.date),pl.name];for(let i=0;i<9;i++){const t=holeTot(pl,i);o.push(t?String(t):"",t&&split(pl,i)?String(pl.g[i]):"")}return o.concat([r.id,String(+r.bonus||0),r.done?"oui":"non",String(r.updated||0)])})}
+function csv(list){
+  const q=s=>/[;"\n\r]/.test(s)?'"'+String(s).replace(/"/g,'""')+'"':s;
+  const lines=[HEAD];list.forEach(r=>rowsOf(r).forEach(x=>lines.push(x)));
+  return "\ufeff"+lines.map(l=>l.map(q).join(";")).join("\r\n")+"\r\n";
+}
+function parseCSV(text){
+  text=String(text||"").replace(/^\ufeff/,"");
+  const first=text.split(/\r?\n/)[0]||"";
+  const cnt=c=>first.split(c).length-1;
+  const sep=[";","\t",","].sort((a,b)=>cnt(b)-cnt(a))[0];
+  const out=[];let row=[],cell="",q=false;
+  for(let i=0;i<text.length;i++){
+    const ch=text[i];
+    if(q){if(ch==='"'){if(text[i+1]==='"'){cell+='"';i++}else q=false}else cell+=ch}
+    else if(ch==='"')q=true;
+    else if(ch===sep){row.push(cell);cell=""}
+    else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&text[i+1]==="\n")i++;row.push(cell);out.push(row);row=[];cell=""}
+    else cell+=ch;
+  }
+  if(cell!==""||row.length){row.push(cell);out.push(row)}
+  return out.filter(r=>r.some(c=>String(c).trim()!==""));
+}
+function toIso(s){
+  s=String(s||"").trim();let m=s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})$/);
+  if(m){let y=+m[3];if(y<100)y+=2000;return y+"-"+pad(+m[2])+"-"+pad(+m[1])}
+  m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[1]+"-"+m[2]+"-"+m[3];
+  return null;
+}
+function importText(text){
+  const rows=parseCSV(text);if(!rows.length)return null;
+  let h=rows[0].map(x=>String(x).trim().toLowerCase());const hasHead=h[0]==="date";
+  const col=name=>hasHead?h.indexOf(name.toLowerCase()):-1;
+  const ci=(i,kind)=>{const c=col("T"+i+" "+kind);return c>=0?c:2+(i-1)*2+(kind==="green"?1:0)};
+  const cP=col("Partie"),cB=col("Bonus"),cT=col("Terminee"),cM=col("Maj");
+  const groups={},order=[];
+  (hasHead?rows.slice(1):rows).forEach(r=>{
+    const iso=toIso(r[0]),name=String(r[1]||"").trim().slice(0,20);if(!iso||!name)return;
+    const pl={name,g:Array(9).fill(0),p:Array(9).fill(0),ns:Array(9).fill(0)};let any=false;
+    for(let i=1;i<=9;i++){const c=parseInt(r[ci(i,"coups")],10),g=parseInt(r[ci(i,"green")],10);
+      if(c>0){any=true;if(g>0&&g<=c){pl.g[i-1]=g;pl.p[i-1]=c-g}else{pl.g[i-1]=c;pl.p[i-1]=0;pl.ns[i-1]=1}}}
+    if(!any)return;
+    const id=(cP>=0&&String(r[cP]||"").trim())||("imp-"+iso);
+    if(!groups[id]){groups[id]={id,date:iso,bonus:cB>=0&&r[cB]!==""&&!isNaN(+r[cB])?+r[cB]:settings.bonus,done:cT>=0?String(r[cT]).trim()!=="non":true,sent:true,updated:cM>=0&&+r[cM]>0?+r[cM]:1,players:[]};order.push(id)}
+    const G=groups[id];if(!G.players.some(x=>x.name===pl.name))G.players.push(pl);
+  });
+  let added=0,updated=0,same=0;const names=[];
+  order.forEach(id=>{
+    const r=groups[id];r.players.forEach(pl=>{if(!pl.ns.some(Boolean))delete pl.ns;names.push(pl.name)});
+    const i=games.findIndex(x=>x.id===id);
+    if(i<0){games.push(r);added++}
+    else if(r.updated>(games[i].updated||0)){games[i]=r;updated++;if(round.id===id){round=clone(r);lsSet(LS_CUR,round)}}
+    else same++;
+  });
+  games.sort((a,b)=>b.updated-a.updated);saveGames();
+  names.forEach(n=>{if(!settings.players.some(x=>x.toLowerCase()===n.toLowerCase()))settings.players.push(n)});saveSettings();
+  return{added,updated,same,total:order.length};
+}
+async function shareFile(name,content,title,text){
+  let file=null;try{file=new File([content],name,{type:"text/csv"})}catch(e){}
+  try{
+    if(file&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title,text});return"ok"}
+    if(navigator.share){await navigator.share({title,text:text+"\n\n"+content.replace("\ufeff","")});return"ok"}
+  }catch(e){if(e&&e.name==="AbortError")return"abort"}
+  return"fallback";
+}
+function showText(id,t){const ta=$(id);ta.value=t;ta.hidden=false;ta.focus();ta.select();try{ta.setSelectionRange(0,t.length)}catch(e){}}
+function summary(r){
+  return "Golf Pré 9 – partie du "+frDate(r.date)+"\n"+r.players.map(pl=>{const T=totals(r,pl);return pl.name+" : "+(T.t||"–")+" ("+sgn(T.ecd)+" / objectif, "+T.putts+" putts, "+T.n+"/9 trous)"}).join("\n");
+}
+async function sendRound(){
+  const r=viewing,title="Golf Pré 9 – "+frDate(r.date),c=csv([r]),text=summary(r);
+  const res=await shareFile("Golf Pre9 "+r.date+".csv",c,title,text);
+  if(res==="ok"){viewing.sent=true;if(viewing.id===round.id){round.sent=true;lsSet(LS_CUR,round)}const i=games.findIndex(x=>x.id===r.id);if(i>=0){games[i].sent=true;saveGames()}$("bSend").textContent="Envoyée ✓ — renvoyer";return}
+  if(res==="abort")return;
+  showText("txt",text+"\n\n"+c.replace("\ufeff",""));
+  location.href="mailto:?subject="+encodeURIComponent(title)+"&body="+encodeURIComponent(text+"\n\n"+c.replace("\ufeff",""));
+}
+async function backup(){
+  const list=games.filter(started).slice().sort(chrono);
+  if(!list.length){info("Aucune partie à sauvegarder pour l'instant.");return}
+  const c=csv(list),title="Golf Pré 9 – sauvegarde du "+frDate(today());
+  const text=list.length+" partie"+(list.length>1?"s":"")+" (Golf Pré 9). Pour restaurer : menu ••• › Importer un fichier.";
+  const res=await shareFile("Golf Pre9 sauvegarde "+today()+".csv",c,title,text);
+  if(res==="abort")return;
+  if(res==="fallback"){showText("mtxt",c.replace("\ufeff",""));location.href="mailto:?subject="+encodeURIComponent(title)+"&body="+encodeURIComponent(text+"\n\n"+c.replace("\ufeff",""))}
+  settings.lastBackup=Date.now();saveSettings();renderBk();renderBanner();
+}
+function renderBk(){
+  const n=unsaved(),lb=settings.lastBackup;
+  $("bkInfo").textContent=(lb?"Dernière sauvegarde le "+frDate(new Date(lb).getFullYear()+"-"+pad(new Date(lb).getMonth()+1)+"-"+pad(new Date(lb).getDate()))+". ":"Aucune sauvegarde pour l'instant. ")+(n?n+" partie"+(n>1?"s":"")+" à sauvegarder.":"Tout est sauvegardé.");
+}
+
+/* ---------- récap ---------- */
+function recapHTML(r){
+  const head='<tr><th style="text-align:left;padding-left:10px">Trou</th><th>Par</th>'+r.players.map(pl=>"<th>"+esc(pl.name)+"</th>").join("")+"</tr>";
+  const rows=PARS.map((p,i)=>'<tr><td class="h">'+(i+1)+"</td><td>"+p+"</td>"+r.players.map(pl=>{const t=holeTot(pl,i);return t?'<td class="c num '+cls(r,i,t)+'">'+t+(split(pl,i)?" <small>("+(pl.p[i]||0)+")</small>":"")+"</td>":"<td>–</td>"}).join("")+"</tr>").join("");
+  const sum='<tr class="sum"><td class="h">Total</td><td>33</td>'+r.players.map(pl=>'<td class="num">'+(totals(r,pl).t||"–")+"</td>").join("")+"</tr>";
+  return "<table>"+head+rows+sum+'</table><p class="hint">Dans chaque case : coups du trou, et entre parenthèses les putts.</p>';
+}
+function openRecap(r){
+  viewing=r;const isCur=r.id===round.id;
+  $("rTitle").textContent=isCur?"Récap de la partie":"Partie du "+frDate(r.date);
+  $("rDate").value=r.date;
+  $("rChips").innerHTML=r.players.map(pl=>{const T=totals(r,pl);return T.n?'<div class="chip">'+esc(pl.name)+' <b class="num">'+T.t+'</b> <span class="'+(T.ecd<=0?"good":"bad")+'">'+sgn(T.ecd)+"</span><br><small>"+T.putts+" putts · "+T.n+"/9 trous</small></div>":""}).join("");
+  $("rTable").innerHTML=recapHTML(r);
+  $("txt").hidden=true;
+  $("bResume").hidden=isCur;
+  $("bFinish").hidden=!isCur;$("bFinish").textContent=r.done?"Rouvrir la partie":"Terminer la partie";
+  $("bSend").textContent=r.sent?"Envoyer à nouveau":"Envoyer la partie";
+  $("sRecap").hidden=false;$("sRecap").scrollTop=0;
+}
+async function copy(){
+  const t=viewing.players.map(pl=>rowsOf({...viewing,players:[pl]})[0]).filter(Boolean).map(x=>x.slice(0,20).join("\t")).join("\n");
+  try{await navigator.clipboard.writeText(t);$("bCopy").textContent="Copié ✓";setTimeout(()=>$("bCopy").textContent="Copier les scores",2500)}
+  catch(e){showText("txt",t);$("bCopy").textContent="Sélectionne le texte ci-dessous et copie-le"}
+}
+
+/* ---------- résultats ---------- */
+function knownWithData(){
+  const set=[];games.forEach(r=>r.players.forEach(pl=>{if(complete(pl)&&set.indexOf(pl.name)<0)set.push(pl.name)}));
+  const order=(settings.last||[]).concat(settings.players);
+  return set.sort((a,b)=>{const ia=order.indexOf(a),ib=order.indexOf(b);return(ia<0?99:ia)-(ib<0?99:ib)});
+}
+function stats(name){
+  const rs=games.map(r=>({r,pl:r.players.find(p=>p.name===name)})).filter(x=>x.pl&&complete(x.pl)).sort((a,b)=>chrono(a.r,b.r));
+  const S={n:rs.length,rounds:rs};if(!S.n)return S;
+  const tot=rs.map(x=>totals(x.r,x.pl).t),ec=rs.map(x=>totals(x.r,x.pl).ecd);
+  S.best=Math.min.apply(null,tot);S.last=tot[tot.length-1];S.avg=tot.reduce((a,b)=>a+b,0)/S.n;
+  S.ecart=ec.reduce((a,b)=>a+b,0)/S.n;S.evol=S.n>1?S.last-tot[0]:null;
+  let pars=0,ok=0,hs=0,lg=0,lp=0,pt=0,p3=0,gobj=0,gir=0;
+  const ph=PARS.map(()=>({t:0,n:0,p:0,np:0}));
+  rs.forEach(({r,pl})=>PARS.forEach((par,i)=>{
+    const t=holeTot(pl,i);ph[i].t+=t;ph[i].n++;if(t<=par)pars++;if(t<=deb(r,i))ok++;
+    if(split(pl,i)){hs++;lg+=pl.g[i]-(deb(r,i)-2);lp+=(pl.p[i]||0)-2;pt+=pl.p[i]||0;if((pl.p[i]||0)>=3)p3++;if(pl.g[i]<=deb(r,i)-2)gobj++;if(pl.g[i]<=par-2)gir++;ph[i].p+=pl.p[i]||0;ph[i].np++}
+  }));
+  Object.assign(S,{pars,okPct:ok/(9*S.n),hs,lossG:hs?lg/hs:null,lossP:hs?lp/hs:null,putts:hs?pt/hs:null,p3:hs?p3/hs:null,gobj:hs?gobj/hs:null,gir:hs?gir/hs:null,ph,
+    series:rs.map(x=>({d:x.r.date,t:totals(x.r,x.pl).t,target:33+9*(+x.r.bonus||0)}))});
+  return S;
+}
+function renderBanner(){
+  const n=unsaved();
+  $("resBanner").innerHTML=n>=3?'<div class="banner"><span>'+n+" parties pas encore sauvegardées.</span><button type=\"button\" id=\"bBanner\">Sauvegarder</button></div>":"";
+}
+function renderRes(){
+  renderBanner();
+  const names=knownWithData();
+  if(!names.length){$("resPlayers").innerHTML="";$("resBody").innerHTML='<div class="empty">Les résultats apparaîtront après la première partie complète (9 trous).</div>';renderHist();return}
+  if(names.indexOf(resPlayer)<0)resPlayer=names[0];
+  $("resPlayers").innerHTML=names.map((n,i)=>'<button type="button" data-rp="'+i+'" class="'+(n===resPlayer?"on":"")+'">'+esc(n)+"</button>").join("");
+  const S=stats(resPlayer);
+  const kpi=(v,l,c)=>'<div class="kpi"><b class="num '+(c||"")+'">'+v+"</b><small>"+l+"</small></div>";
+  let h='<div class="kpis">'+kpi(S.n,"partie"+(S.n>1?"s":""))+kpi(S.best,"meilleur score")+kpi(S.last,"dernier score")
+    +kpi(fmt1(S.avg),"score moyen")+kpi(sgn1(S.ecart),"écart moyen / objectif",S.ecart<=0?"good":"bad")
+    +kpi(S.evol==null?"–":sgn(S.evol),"depuis la 1re partie",S.evol==null?"":S.evol<=0?"good":"bad")+"</div>";
+  h+='<h3>Évolution du score</h3><div class="panel"><svg id="chart" role="img" aria-label="Score total par partie"></svg><p class="hint" style="margin:4px 0 0">Trait plein : score sur 9 trous. Pointillés : objectif débutant.</p></div>';
+  h+="<h3>Où se perdent les coups ?</h3>";
+  if(S.hs){
+    const bar=(lab,v,max,good)=>{const w=Math.max(4,Math.min(100,Math.abs(v)/max*100));return'<div class="bar2"><span>'+lab+'</span><span class="num '+(v<=0?"good":"bad")+'">'+sgn1(v)+' coup/trou</span></div><div class="track"><i style="width:'+w+"%;background:"+(v<=0?"var(--green2)":"var(--bad)")+'"></i></div>'};
+    const mx=Math.max(1,Math.abs(S.lossG),Math.abs(S.lossP));
+    const axe=S.lossG<=0&&S.lossP<=0?"Dans l'objectif sur les deux plans : bravo !":S.lossP>S.lossG?"Axe prioritaire : le putting":"Axe prioritaire : le jeu jusqu'au green (approches)";
+    h+='<div class="panel">'+bar("Avant le green",S.lossG,mx)+bar("Au putting",S.lossP,mx)
+      +'<div class="loss" style="margin-top:12px">'+kpi(fmt1(S.putts),"putts par trou")+kpi(Math.round(S.p3*100)+" %","trous à 3 putts ou +",S.p3>.3?"bad":"")
+      +kpi(Math.round(S.gobj*100)+" %","greens dans l'objectif")+kpi(Math.round(S.gir*100)+" %","greens en régulation (pro)")+"</div>"
+      +'<div class="axis">'+axe+'</div><p class="hint" style="margin:8px 0 0">Objectif débutant : être sur le green en (objectif − 2) coups, puis 2 putts. Calculé sur '+S.hs+" trous.</p></div>";
+  }else h+='<p class="hint">Pas encore de trou avec les putts notés séparément.</p>';
+  h+='<h3>Moyenne par trou</h3><table><tr><th style="text-align:left;padding-left:10px">Trou</th><th>Par</th><th>Obj.</th><th>Coups</th><th>Putts</th></tr>'
+    +S.ph.map((x,i)=>{const a=x.t/x.n,d=PARS[i]+settings.bonus,c=a<=PARS[i]?"par":a<d?"sous":a===d?"egal":"dessus",pp=x.np?x.p/x.np:null;
+      return'<tr><td class="h">'+(i+1)+' <small style="color:var(--mute);font-weight:500">'+METRES[i]+" m</small></td><td>"+PARS[i]+"</td><td>"+d+'</td><td class="c num '+c+'">'+fmt1(a)+'</td><td class="num '+(pp==null?"":pp<=2?"sous":"dessus")+'">'+(pp==null?"–":fmt1(pp))+"</td></tr>"}).join("")+"</table>"
+    +'<p class="hint">'+S.pars+" trou"+(S.pars>1?"s":"")+" joué"+(S.pars>1?"s":"")+" au par ou mieux · "+Math.round(S.okPct*100)+" % des trous dans l'objectif débutant.</p>";
+  $("resBody").innerHTML=h;
+  drawChart(S.series);
+  renderHist();
+}
+function drawChart(ser){
+  const svg=$("chart");if(!svg)return;
+  const W=svg.clientWidth||340,H=210,L=30,R=10,T=18,B=26;
+  const pts=ser.slice(-20);if(!pts.length){svg.innerHTML="";return}
+  const vals=pts.map(p=>p.t).concat(pts.map(p=>p.target));
+  let lo=Math.min.apply(null,vals)-3,hi=Math.max.apply(null,vals)+3;if(hi-lo<10){hi+=5;lo-=5}
+  const x=i=>pts.length===1?(L+W-R)/2:L+i*(W-L-R)/(pts.length-1),y=v=>T+(hi-v)*(H-T-B)/(hi-lo);
+  const css=getComputedStyle(document.documentElement),mute=css.getPropertyValue("--mute").trim(),line=css.getPropertyValue("--line").trim(),g2=css.getPropertyValue("--green2").trim(),bad=css.getPropertyValue("--bad").trim(),ink=css.getPropertyValue("--ink").trim();
+  let s="";const step=Math.max(2,Math.round((hi-lo)/5));
+  for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="'+line+'"/><text x="'+(L-6)+'" y="'+(y(v)+4)+'" font-size="11" text-anchor="end" fill="'+mute+'">'+v+"</text>";
+  s+='<polyline fill="none" stroke="'+bad+'" stroke-width="2" stroke-dasharray="6 5" points="'+pts.map((p,i)=>x(i)+","+y(p.target)).join(" ")+'"/>';
+  if(pts.length>1)s+='<polyline fill="none" stroke="'+g2+'" stroke-width="3" stroke-linejoin="round" points="'+pts.map((p,i)=>x(i)+","+y(p.t)).join(" ")+'"/>';
+  const every=Math.ceil(pts.length/7);
+  pts.forEach((p,i)=>{s+='<circle cx="'+x(i)+'" cy="'+y(p.t)+'" r="5" fill="'+g2+'"/><text x="'+x(i)+'" y="'+(y(p.t)-9)+'" font-size="12" font-weight="700" text-anchor="middle" fill="'+ink+'">'+p.t+"</text>";
+    if(i%every===0||i===pts.length-1){const an=pts.length>1&&i===0?"start":pts.length>1&&i===pts.length-1?"end":"middle";s+='<text x="'+x(i)+'" y="'+(H-6)+'" font-size="11" text-anchor="'+an+'" fill="'+mute+'">'+frDate(p.d).slice(0,5)+"</text>"}});
+  svg.setAttribute("viewBox","0 0 "+W+" "+H);svg.innerHTML=s;
+}
+function renderHist(){
+  const list=games.filter(started);
+  $("hist").innerHTML=list.length?list.map(r=>'<button type="button" class="hist" data-id="'+esc(r.id)+'"><div><b>'+esc(frDate(r.date))+"</b> "+(r.id===round.id?'<span class="tag">en cours</span> ':"")+(r.sent?'<span class="tag sent">envoyée</span>':"")+"<small>"+r.players.map(pl=>{const T=totals(r,pl);return esc(pl.name)+" "+(T.t||"–")+(T.n&&T.n<9?" ("+T.n+"/9)":"")}).join(" · ")+"</small></div>›</button>").join(""):'<p class="hint">Aucune partie pour l\'instant.</p>';
+}
+const resizeObs=new ResizeObserver(()=>{if(!$("sRes").hidden&&resPlayer){const S=stats(resPlayer);if(S.n)drawChart(S.series)}});
+resizeObs.observe($("sRes"));
+
+/* ---------- joueurs ---------- */
+function renderNames(){
+  const n=settings.players.length+1;
+  $("names").innerHTML=Array.from({length:n},(_,i)=>'<input class="f" style="margin-bottom:8px" id="nm'+i+'" value="'+esc(settings.players[i]||"")+'" placeholder="'+(i<n-1?"Joueur "+(i+1):"Ajouter un joueur")+'" autocomplete="off" maxlength="20" aria-label="Joueur '+(i+1)+'">').join("");
+  $("bonus").value=settings.bonus;
+}
+function openPicker(fromMenu){
+  pickFromMenu=!!fromMenu;
+  picked=(settings.last||[]).filter(n=>settings.players.indexOf(n)>=0).slice(0,4);
+  $("pickDate").textContent="Partie du "+frDate(today())+" · coche les joueurs (4 au maximum).";
+  $("bPickCancel").hidden=!pickFromMenu;
+  renderPick();$("sPick").hidden=false;$("sPick").scrollTop=0;
+}
+function renderPick(){
+  $("pickList").innerHTML=settings.players.length?settings.players.map((n,i)=>{const on=picked.indexOf(n)>=0;return'<button type="button" class="pick'+(on?" on":"")+'" data-p="'+i+'" aria-pressed="'+on+'"><span>'+esc(n)+"</span><i>"+(on?"✓":"")+"</i></button>"}).join(""):'<p class="hint">Ajoute ton nom ci-dessous.</p>';
+  $("bGo").disabled=!picked.length;
+  $("bGo").textContent=picked.length?"C'est parti ("+picked.length+" joueur"+(picked.length>1?"s":"")+")":"Coche au moins un joueur";
+}
+function togglePick(i){
+  const n=settings.players[i],k=picked.indexOf(n);
+  if(k>=0)picked.splice(k,1);else if(picked.length<4)picked.push(n);
+  picked=settings.players.filter(x=>picked.indexOf(x)>=0);renderPick();
+}
+function addPlayer(){
+  const v=($("newName").value||"").trim().slice(0,20);if(!v)return;
+  const ex=settings.players.find(x=>x.toLowerCase()===v.toLowerCase());const name=ex||v;
+  if(!ex){settings.players.push(name);saveSettings()}
+  if(picked.indexOf(name)<0&&picked.length<4)picked.push(name);
+  picked=settings.players.filter(x=>picked.indexOf(x)>=0);
+  $("newName").value="";renderPick();
+}
+function startRound(){
+  if(!picked.length)return;
+  settings.last=picked.slice();saveSettings();
+  round=newRound(picked);hole=0;lsSet(LS_CUR,round);
+  $("sPick").hidden=true;$("sMenu").hidden=true;$("sRes").hidden=true;render();setStatus("nouvelle partie","");window.scrollTo(0,0);
+}
+
+/* ---------- dialogues ---------- */
+let dlgCb=null;
+function ask(t,cb){$("dlgTxt").textContent=t;dlgCb=cb;$("dlgYes").textContent="Oui";$("dlgNo").hidden=false;$("dlg").hidden=false}
+function info(t){$("dlgTxt").textContent=t;dlgCb=null;$("dlgYes").textContent="OK";$("dlgNo").hidden=true;$("dlg").hidden=false}
+function openRes(){renderRes();$("sRes").hidden=false;$("sRes").scrollTop=0;const S=resPlayer&&stats(resPlayer);if(S&&S.n)drawChart(S.series)}
+function openMenu(){renderNames();renderBk();$("mtxt").hidden=true;$("sMenu").hidden=false}
+
+/* ---------- événements ---------- */
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.f){bump(+b.dataset.k,b.dataset.f,+b.dataset.d);return}
+  if(b.dataset.h){hole=+b.dataset.h;render();return}
+  if(b.hasAttribute("data-close")){b.closest(".sheet").hidden=true;if(!$("sRes").hidden)renderRes();render();return}
+  if(b.dataset.id){const r=games.find(x=>x.id===b.dataset.id);if(r)openRecap(clone(r));return}
+  if(b.dataset.p){togglePick(+b.dataset.p);return}
+  if(b.dataset.rp){resPlayer=knownWithData()[+b.dataset.rp];renderRes();return}
+  switch(b.id){
+    case"prev":if(hole>0){hole--;render()}break;
+    case"next":if(hole<8){hole++;render()}break;
+    case"bNext":if(hole<8){hole++;render();window.scrollTo(0,0)}else openRecap(round);break;
+    case"bRecap":openRecap(round);break;
+    case"bRes":case"bPickRes":openRes();break;
+    case"bMenu":openMenu();break;
+    case"bSend":sendRound();break;
+    case"bCopy":copy();break;
+    case"bBackup":case"bBanner":backup();break;
+    case"bImport":$("fileIn").value="";$("fileIn").click();break;
+    case"bFinish":round.done=!round.done;changed();openRecap(round);break;
+    case"bNew":if(!started(round)){$("sMenu").hidden=true;openPicker(false);break}
+      ask(round.sent?"Commencer une nouvelle partie ?":"La partie en cours n'a pas encore été envoyée. Elle reste gardée dans les résultats. Commencer une nouvelle partie ?",()=>{$("sMenu").hidden=true;openPicker(true)});break;
+    case"bGo":startRound();break;
+    case"bPickCancel":$("sPick").hidden=true;break;
+    case"bResume":ask("Reprendre la partie du "+frDate(viewing.date)+" ?",()=>{round=clone(viewing);hole=firstEmpty(round);lsSet(LS_CUR,round);["sRecap","sMenu","sPick","sRes"].forEach(id=>$(id).hidden=true);render()});break;
+    case"bDelete":ask("Supprimer définitivement la partie du "+frDate(viewing.date)+" ?"+(viewing.sent?"":" Elle n'a pas été envoyée."),()=>{
+      games=games.filter(h=>h.id!==viewing.id);saveGames();const wasCur=viewing.id===round.id;
+      if(wasCur){round=newRound();hole=0;lsSet(LS_CUR,round)}
+      $("sRecap").hidden=true;if(!$("sRes").hidden)renderRes();render();setStatus("partie supprimée","");
+      if(wasCur){$("sMenu").hidden=true;$("sRes").hidden=true;openPicker(false)}});break;
+    case"dlgYes":{$("dlg").hidden=true;const cb=dlgCb;dlgCb=null;if(cb)cb();break}
+    case"dlgNo":$("dlg").hidden=true;dlgCb=null;break;
+  }
+});
+$("fileIn").addEventListener("change",e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    const res=importText(rd.result);
+    if(!res||!res.total){info("Ce fichier ne contient pas de partie lisible. Choisis un fichier envoyé par l'appli (« Golf Pre9 ….csv »).");return}
+    info("Import terminé.\n"+res.added+" partie"+(res.added>1?"s":"")+" ajoutée"+(res.added>1?"s":"")+(res.updated?", "+res.updated+" mise"+(res.updated>1?"s":"")+" à jour":"")+(res.same?", "+res.same+" déjà présente"+(res.same>1?"s":""):"")+".");
+    renderBk();render();
+  };
+  rd.onerror=()=>info("Impossible de lire ce fichier.");
+  rd.readAsText(f,"utf-8");
+});
+$("addForm").addEventListener("submit",e=>{e.preventDefault();addPlayer()});
+$("rDate").addEventListener("change",e=>{
+  if(!e.target.value)return;viewing.date=e.target.value;
+  if(viewing.id===round.id){round.date=viewing.date;changed();render()}else{viewing.updated=Date.now();upsert(viewing);saveGames()}
+});
+document.addEventListener("change",e=>{
+  const t=e.target;
+  if((t.id&&t.id.indexOf("nm")===0)||t.id==="bonus"){
+    if(t.id!=="bonus"){
+      const old=settings.players.slice(),vals=Array.from(document.querySelectorAll("#names input")).map(x=>(x.value||"").trim().slice(0,20));
+      const ren={};old.forEach((n,i)=>{if(vals[i]&&vals[i]!==n)ren[n]=vals[i]});
+      const list=[];vals.forEach(v=>{if(v&&!list.some(x=>x.toLowerCase()===v.toLowerCase()))list.push(v)});
+      settings.players=list;settings.last=(settings.last||[]).map(n=>ren[n]||n).filter(n=>list.indexOf(n)>=0);
+      renderNames();
+    }else{
+      const b=parseInt($("bonus").value,10);settings.bonus=isNaN(b)?3:Math.max(0,Math.min(6,b));
+      if(!started(round)){round.bonus=settings.bonus;lsSet(LS_CUR,round)}
+    }
+    saveSettings();render();
+  }
+});
+
+/* ---------- démarrage ---------- */
+const s=lsGet(LS_SET);
+if(s&&Array.isArray(s.players))settings={players:s.players.slice(0,12),last:Array.isArray(s.last)?s.last:s.players.slice(0,4),bonus:s.bonus==null?3:s.bonus,lastBackup:s.lastBackup||0};
+else if(s&&Array.isArray(s.names)){const n=s.names.map(x=>(x||"").trim()).filter(Boolean);settings={players:n.length?n:["Hugo","David"],last:n.length?n:["Hugo","David"],bonus:s.bonus==null?3:s.bonus,lastBackup:0};saveSettings()}
+games=lsGet(LS_HIST)||[];
+const cur=lsGet(LS_CUR);
+if(cur&&cur.players&&cur.players.length){round=cur;hole=firstEmpty(round)}else round=newRound();
+render();
+setStatus(started(round)?"enregistré ✓":"prêt",started(round)?"ok":"");
+try{localStorage.setItem("pre9.test","1");localStorage.removeItem("pre9.test")}catch(e){setStatus("mémoire bloquée : ouvre l'appli par son icône","warn")}
+if(!started(round))openPicker(false);
+
+if(("serviceWorker" in navigator)&&(location.protocol==="https:"||location.hostname==="localhost")){
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+}
+</script>
+</body>
+</html>
