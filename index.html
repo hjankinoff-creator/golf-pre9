@@ -207,7 +207,7 @@ window.onerror=function(m,src,line){window.__showErr("Erreur : "+m+" (ligne "+li
     <div id="names"></div>
     <label class="f" for="bonus">Bonus débutant (coups ajoutés au par)</label>
     <input class="f" type="number" id="bonus" min="0" max="6" inputmode="numeric">
-    <p class="hint" id="ver">Golf Pré 9 · v3.2</p>
+    <p class="hint" id="ver">Golf Pré 9 · v3.3</p>
   </div>
 </section>
 
@@ -231,7 +231,7 @@ window.onerror=function(m,src,line){window.__showErr("Erreur : "+m+" (ligne "+li
 <div class="dlg" id="dlg" hidden><div class="box"><p id="dlgTxt"></p><button class="big" type="button" id="dlgYes">Oui</button><button class="big alt" type="button" id="dlgNo">Annuler</button></div></div>
 
 <script>
-{
+(function(){
 const PARS=[4,4,4,3,3,4,3,4,4];
 const METRES=[289,270,290,159,189,332,105,289,299];
 const LS_CUR="pre9.current",LS_SET="pre9.settings",LS_HIST="pre9.history";
@@ -550,7 +550,7 @@ let dlgCb=null;
 function ask(t,cb){$("dlgTxt").textContent=t;dlgCb=cb;$("dlgYes").textContent="Oui";$("dlgNo").hidden=false;$("dlg").hidden=false}
 function info(t){$("dlgTxt").textContent=t;dlgCb=null;$("dlgYes").textContent="OK";$("dlgNo").hidden=true;$("dlg").hidden=false}
 function openRes(){renderRes();$("sRes").hidden=false;$("sRes").scrollTop=0;const S=resPlayer&&stats(resPlayer);if(S&&S.n)drawChart(S.series)}
-function openMenu(){renderNames();renderBk();$("mtxt").hidden=true;const v=(navigator.userAgent.match(/OS (\d+[_\d]*)/)||[])[1];$("ver").textContent="Golf Pré 9 · v3.2"+(v?" · iOS "+v.replace(/_/g,"."):"");$("sMenu").hidden=false}
+function openMenu(){renderNames();renderBk();$("mtxt").hidden=true;const v=(navigator.userAgent.match(/OS (\d+[_\d]*)/)||[])[1];$("ver").textContent="Golf Pré 9 · v3.3"+(v?" · iOS "+v.replace(/_/g,"."):"");$("sMenu").hidden=false}
 
 /* ---------- événements ---------- */
 document.addEventListener("click",e=>{
@@ -637,7 +637,7 @@ window.__ok=true;
 if(("serviceWorker" in navigator)&&(location.protocol==="https:"||location.hostname==="localhost")){
   navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
-}
+})();
 </script>
 </body>
 </html>
