@@ -18,7 +18,7 @@
 @media (prefers-color-scheme:dark){:root{--bg:#0e1811;--card:#17241b;--ink:#e6eee4;--mute:#9db0a1;--line:#2b3a2f;--sous:#24502f;--egal:#2a342d;--dessus:#5a2c23;--good:#6fd18a;--bad:#ff9a80;color-scheme:dark}}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;overflow-x:hidden;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 button:focus-visible,input:focus-visible{outline:3px solid var(--flag);outline-offset:2px}
 .num{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
@@ -28,7 +28,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--flag);outline-o
 
 /* ---- en-tête et trou ---- */
 #top{background:var(--green);color:#fff;padding:calc(env(safe-area-inset-top) + 6px) 12px 4px}
-#top .wrap{display:flex;align-items:center;gap:8px}
+#top .wrap{display:flex;align-items:center}#top .wrap>*+*{margin-left:8px}
 #top h1{margin:0;font-size:17px;font-weight:700;flex:1;line-height:1.2}
 #top h1 small{display:block;font-weight:500;font-size:13px;opacity:.85}
 #status.ok{color:#bff0c8}#status.warn{color:#ffd2c4}
@@ -45,7 +45,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--flag);outline-o
 #hNum{font-size:34px;line-height:1;font-weight:700;margin:0}
 #hInfo{font-size:15px;opacity:.92;margin-top:2px}
 #hInfo b{color:var(--flag)}
-#dots{display:flex;gap:6px;justify-content:center;padding:4px 8px 0}
+#dots{display:flex;justify-content:center;padding:4px 8px 0}#dots>*+*{margin-left:6px}
 #dots button{width:30px;height:28px;border-radius:50%;font-size:14px;font-weight:700;background:rgba(255,255,255,.12);color:#fff}
 #dots button.on{background:#fff;color:var(--green)}
 #dots button.done:not(.on){background:rgba(255,255,255,.35)}
@@ -53,12 +53,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--flag);outline-o
 /* ---- cartes joueurs ---- */
 main{padding:10px 10px 96px}
 .card{background:var(--card);border-radius:16px;padding:10px 12px 6px;margin-bottom:8px;box-shadow:0 1px 0 var(--line)}
-.chead{display:flex;align-items:center;gap:10px;margin-bottom:2px}
+.chead{display:flex;align-items:center;margin-bottom:2px}.chead>*+*{margin-left:10px}
 .chead h2{margin:0;font-size:20px;flex:1;line-height:1.1}
 .chead h2 small{display:block;font-size:13px;font-weight:500;color:var(--mute)}
 .tot{min-width:56px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:30px;font-weight:700;background:var(--egal)}
 .tot.par{background:var(--par);color:#fff}.tot.sous{background:var(--sous)}.tot.egal{background:var(--egal)}.tot.dessus{background:var(--dessus)}.tot.vide{color:var(--mute);background:transparent;border:2px dashed var(--line);font-size:22px}
-.row{display:grid;grid-template-columns:minmax(0,1fr) 64px 48px 64px;align-items:center;gap:6px;padding:3px 0}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 64px 48px 64px;align-items:center;grid-gap:6px;gap:6px;padding:3px 0}
 .row+.row{border-top:1px solid var(--line)}
 .row span{font-weight:600;font-size:15px}
 .row span small{display:block;font-weight:500;font-size:12px;color:var(--mute)}
@@ -71,7 +71,7 @@ main{padding:10px 10px 96px}
 .flash{animation:fl .25s}
 @keyframes fl{from{transform:scale(1.25)}to{transform:none}}
 #bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 10px calc(env(safe-area-inset-bottom) + 10px)}
-#bar .wrap{display:flex;gap:8px}
+#bar .wrap{display:flex}#bRecap{margin-right:8px}
 #bRecap{width:92px;height:56px;border-radius:16px;background:var(--card);box-shadow:inset 0 0 0 2px var(--line);font-weight:700;font-size:16px}
 #bNext{flex:1;height:56px;border-radius:16px;background:var(--green);color:#fff;font-size:19px;font-weight:700}
 #bNext:active{background:var(--green2)}
@@ -79,8 +79,8 @@ main{padding:10px 10px 96px}
 /* ---- feuilles (récap, résultats, menu, choix joueurs) ---- */
 .sheet{position:fixed;top:0;right:0;bottom:0;left:0;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 0 40px}
 #sPick{z-index:21}#sRes{z-index:22}#sMenu{z-index:23}#sRecap{z-index:25}
-.shead{position:sticky;top:0;background:var(--green);color:#fff;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;z-index:2}
-.shead .wrap{display:flex;align-items:center;gap:8px}
+.shead{position:-webkit-sticky;position:sticky;top:0;background:var(--green);color:#fff;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;z-index:2}
+.shead .wrap{display:flex;align-items:center}.shead .wrap>*+*{margin-left:8px}
 .shead h2{margin:0;flex:1;font-size:19px}
 .sbody{padding:12px 10px}
 .big{display:block;width:100%;min-height:52px;border-radius:14px;font-weight:700;font-size:17px;margin:8px 0;background:var(--green);color:#fff}
@@ -96,24 +96,24 @@ td.c{font-weight:700;font-size:17px}
 td.c small{font-weight:500;font-size:12px;color:var(--mute)}
 .par{background:var(--par);color:#fff}td.par small{color:#dfeee2}.sous{background:var(--sous)}.egal{background:var(--egal)}.dessus{background:var(--dessus)}
 tr.sum td{font-weight:700;background:var(--egal)}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chips{display:flex;flex-wrap:wrap;margin:10px 0 2px}.chips>*{margin:0 8px 8px 0}
 .chip{background:var(--card);border-radius:12px;padding:8px 12px;font-size:14px;box-shadow:0 1px 0 var(--line)}
 .chip b{font-size:20px}
 .good{color:var(--good)}.bad{color:var(--bad)}
 textarea{width:100%;height:120px;font:13px/1.4 ui-monospace,Menlo,monospace;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px}
 label.f{display:block;margin:12px 0 4px;font-weight:600}
 input.f{width:100%;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:16px -apple-system,sans-serif;padding:0 12px;-webkit-appearance:none;appearance:none}
-.hist{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:8px;width:100%;text-align:left;min-height:56px}
-.hist div{flex:1}
+.hist{display:flex;align-items:center;background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:8px;width:100%;text-align:left;min-height:56px}
+.hist div{flex:1;margin-right:10px}
 .hist small{display:block;color:var(--mute);font-size:13px}
 .tag{font-size:12px;background:var(--flag);color:#2a2000;border-radius:6px;padding:2px 6px;font-weight:700}
 .tag.sent{background:var(--sous);color:var(--ink)}
-.pick{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;background:var(--card);border-radius:14px;padding:0 14px;margin-bottom:8px;font-size:20px;font-weight:700;text-align:left;box-shadow:inset 0 0 0 2px var(--line)}
-.pick span{flex:1}
+.pick{display:flex;align-items:center;width:100%;min-height:60px;background:var(--card);border-radius:14px;padding:0 14px;margin-bottom:8px;font-size:20px;font-weight:700;text-align:left;box-shadow:inset 0 0 0 2px var(--line)}
+.pick span{flex:1;margin-right:12px}
 .pick i{width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--line);display:grid;place-items:center;font-style:normal;font-size:18px;color:#fff}
 .pick.on{box-shadow:inset 0 0 0 3px var(--green2)}
 .pick.on i{background:var(--green2);box-shadow:none}
-.addrow{display:flex;gap:8px;margin:4px 0 6px}
+.addrow{display:flex;margin:4px 0 6px}.addrow>*+*{margin-left:8px}
 .addrow input{flex:1}
 .addrow button{min-width:96px;border-radius:12px;font-weight:700;background:var(--card);box-shadow:inset 0 0 0 2px var(--line)}
 #bGo:disabled{opacity:.45}
@@ -122,27 +122,33 @@ input.f{width:100%;height:48px;border-radius:12px;border:1px solid var(--line);b
 .dlg p{margin:0 0 12px;font-size:17px;white-space:pre-line}
 
 /* ---- résultats ---- */
-.seg{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.seg{display:flex;overflow-x:auto;padding-bottom:2px}.seg>*+*{margin-left:6px}
 .seg button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;background:var(--card);box-shadow:inset 0 0 0 2px var(--line);font-weight:700;font-size:16px}
 .seg button.on{background:var(--green);color:#fff;box-shadow:none}
-.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-gap:8px;gap:8px;margin-top:10px}
 .kpi{background:var(--card);border-radius:14px;padding:10px 8px;text-align:center;box-shadow:0 1px 0 var(--line)}
 .kpi b{display:block;font-size:28px;line-height:1.1}
 .kpi small{display:block;font-size:12px;color:var(--mute);margin-top:2px;line-height:1.2}
 .panel{background:var(--card);border-radius:14px;padding:12px;box-shadow:0 1px 0 var(--line)}
 #chart{width:100%;height:210px;display:block}
-.loss{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.loss{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-gap:8px;gap:8px}
 .bar2{margin:10px 0 2px;font-size:14px;font-weight:600;display:flex;justify-content:space-between}
 .track{height:12px;border-radius:6px;background:var(--egal);overflow:hidden}
 .track i{display:block;height:100%;border-radius:6px}
 .axis{margin-top:12px;padding:10px 12px;border-radius:12px;background:#fff3c4;color:#2a2000;font-weight:700}
-.banner{display:flex;align-items:center;gap:10px;background:#fff3c4;color:#2a2000;border-radius:14px;padding:10px 12px;margin-bottom:10px;font-size:14px;font-weight:600}
-.banner span{flex:1}
+.banner{display:flex;align-items:center;background:#fff3c4;color:#2a2000;border-radius:14px;padding:10px 12px;margin-bottom:10px;font-size:14px;font-weight:600}
+.banner span{flex:1;margin-right:10px}
 .banner button{min-height:40px;padding:0 12px;border-radius:10px;background:var(--green);color:#fff;font-weight:700}
 .empty{padding:24px 12px;text-align:center;color:var(--mute)}
 </style>
 </head>
 <body>
+<noscript><div style="position:fixed;left:8px;right:8px;top:30%;z-index:99;background:#b0391d;color:#fff;padding:16px;border-radius:14px;font:16px/1.4 -apple-system,sans-serif">JavaScript est désactivé dans Safari, l'appli ne peut pas fonctionner. Active-le dans Réglages › Safari › Avancé › JavaScript, puis rouvre l'appli.</div></noscript>
+<script>
+window.__showErr=function(t){try{var d=document.getElementById("errbox");if(!d){d=document.createElement("div");d.id="errbox";d.style.cssText="position:fixed;left:8px;right:8px;top:35%;z-index:99;background:#b0391d;color:#fff;padding:14px;border-radius:14px;font:15px/1.4 -apple-system,sans-serif";document.body.appendChild(d)}var v=(navigator.userAgent.match(/OS (\d+[_\d]*)/)||[])[1]||"?";d.textContent=t+" (iOS "+String(v).replace(/_/g,".")+"). Fais une capture d'écran et envoie-la à Claude."}catch(e){}};
+setTimeout(function(){if(!window.__ok&&!document.getElementById("errbox"))window.__showErr("L'appli n'a pas démarré, sans message d'erreur")},2500);
+window.onerror=function(m,src,line){window.__showErr("Erreur : "+m+" (ligne "+line+")")};
+</script>
 
 <header id="top"><div class="wrap">
   <h1>Pré 9 · Lyon Verger<small><span id="dateLbl"></span> · <span id="status">…</span></small></h1>
@@ -201,7 +207,7 @@ input.f{width:100%;height:48px;border-radius:12px;border:1px solid var(--line);b
     <div id="names"></div>
     <label class="f" for="bonus">Bonus débutant (coups ajoutés au par)</label>
     <input class="f" type="number" id="bonus" min="0" max="6" inputmode="numeric">
-    <p class="hint" id="ver">Golf Pré 9 · v3</p>
+    <p class="hint" id="ver">Golf Pré 9 · v3.2</p>
   </div>
 </section>
 
@@ -416,7 +422,7 @@ function openRecap(r){
   $("sRecap").hidden=false;$("sRecap").scrollTop=0;
 }
 async function copy(){
-  const t=viewing.players.map(pl=>rowsOf({...viewing,players:[pl]})[0]).filter(Boolean).map(x=>x.slice(0,20).join("\t")).join("\n");
+  const t=viewing.players.map(pl=>rowsOf(Object.assign({},viewing,{players:[pl]}))[0]).filter(Boolean).map(x=>x.slice(0,20).join("\t")).join("\n");
   try{await navigator.clipboard.writeText(t);$("bCopy").textContent="Copié ✓";setTimeout(()=>$("bCopy").textContent="Copier les scores",2500)}
   catch(e){showText("txt",t);$("bCopy").textContent="Sélectionne le texte ci-dessous et copie-le"}
 }
@@ -498,8 +504,8 @@ function renderHist(){
   const list=games.filter(started);
   $("hist").innerHTML=list.length?list.map(r=>'<button type="button" class="hist" data-id="'+esc(r.id)+'"><div><b>'+esc(frDate(r.date))+"</b> "+(r.id===round.id?'<span class="tag">en cours</span> ':"")+(r.sent?'<span class="tag sent">envoyée</span>':"")+"<small>"+r.players.map(pl=>{const T=totals(r,pl);return esc(pl.name)+" "+(T.t||"–")+(T.n&&T.n<9?" ("+T.n+"/9)":"")}).join(" · ")+"</small></div>›</button>").join(""):'<p class="hint">Aucune partie pour l\'instant.</p>';
 }
-const resizeObs=new ResizeObserver(()=>{if(!$("sRes").hidden&&resPlayer){const S=stats(resPlayer);if(S.n)drawChart(S.series)}});
-resizeObs.observe($("sRes"));
+const redraw=()=>{if(!$("sRes").hidden&&resPlayer){const S=stats(resPlayer);if(S.n)drawChart(S.series)}};
+if(window.ResizeObserver){const resizeObs=new ResizeObserver(redraw);resizeObs.observe($("sRes"))}else window.addEventListener("resize",redraw);
 
 /* ---------- joueurs ---------- */
 function renderNames(){
@@ -544,7 +550,7 @@ let dlgCb=null;
 function ask(t,cb){$("dlgTxt").textContent=t;dlgCb=cb;$("dlgYes").textContent="Oui";$("dlgNo").hidden=false;$("dlg").hidden=false}
 function info(t){$("dlgTxt").textContent=t;dlgCb=null;$("dlgYes").textContent="OK";$("dlgNo").hidden=true;$("dlg").hidden=false}
 function openRes(){renderRes();$("sRes").hidden=false;$("sRes").scrollTop=0;const S=resPlayer&&stats(resPlayer);if(S&&S.n)drawChart(S.series)}
-function openMenu(){renderNames();renderBk();$("mtxt").hidden=true;$("sMenu").hidden=false}
+function openMenu(){renderNames();renderBk();$("mtxt").hidden=true;const v=(navigator.userAgent.match(/OS (\d+[_\d]*)/)||[])[1];$("ver").textContent="Golf Pré 9 · v3.2"+(v?" · iOS "+v.replace(/_/g,"."):"");$("sMenu").hidden=false}
 
 /* ---------- événements ---------- */
 document.addEventListener("click",e=>{
@@ -626,6 +632,7 @@ render();
 setStatus(started(round)?"enregistré ✓":"prêt",started(round)?"ok":"");
 try{localStorage.setItem("pre9.test","1");localStorage.removeItem("pre9.test")}catch(e){setStatus("mémoire bloquée : ouvre l'appli par son icône","warn")}
 if(!started(round))openPicker(false);
+window.__ok=true;
 
 if(("serviceWorker" in navigator)&&(location.protocol==="https:"||location.hostname==="localhost")){
   navigator.serviceWorker.register("sw.js").catch(()=>{});
